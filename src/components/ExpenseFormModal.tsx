@@ -144,25 +144,30 @@ export function ExpenseFormModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="expense-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#080b0a]/70 p-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
     >
-      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-5 flex items-center justify-between gap-2">
-          <h2
-            id="expense-modal-title"
-            className="text-lg font-bold text-slate-900 dark:text-slate-100"
-          >
-            {editingExpense ? "Edit Pengeluaran" : "Tambah Pengeluaran"}
-          </h2>
+      <div className="animate-fade-up max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#161918]/12 bg-[#faf6ee] p-6 shadow-2xl dark:border-white/12 dark:bg-[#111514]">
+        <div className="mb-5 flex items-center justify-between gap-2 border-b border-[#161918]/10 pb-3 dark:border-white/10">
+          <div>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#137a6d] dark:text-[#4fd1c5]">
+              {editingExpense ? "— UBAH CATATAN" : "— CATATAN BARU"}
+            </p>
+            <h2
+              id="expense-modal-title"
+              className="mt-0.5 font-serif text-2xl text-[#161918] dark:text-[#f2f1ec]"
+            >
+              {editingExpense ? "Edit Pengeluaran" : "Tambah Pengeluaran"}
+            </h2>
+          </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
             aria-label="Tutup modal"
-            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer"
+            className="rounded-full p-1.5 text-[#161918]/55 transition hover:bg-[#161918]/8 hover:text-[#161918] dark:text-[#f2f1ec]/55 dark:hover:bg-white/10 dark:hover:text-white cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -171,7 +176,7 @@ export function ExpenseFormModal({
         {serverError && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+            className="mb-4 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-300"
           >
             {serverError}
           </div>
@@ -181,12 +186,12 @@ export function ExpenseFormModal({
           <div>
             <label
               htmlFor="expense-amount"
-              className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#161918]/65 dark:text-[#f2f1ec]/65"
             >
               Nominal (Rp)
             </label>
             <div className="relative">
-              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-500 dark:text-slate-400">
+              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 font-serif text-xl text-[#161918]/50 dark:text-[#f2f1ec]/50">
                 Rp
               </span>
               <input
@@ -198,7 +203,7 @@ export function ExpenseFormModal({
                 value={formatDigitsWithDots(amountRaw)}
                 onChange={(e) => handleAmountChange(e.target.value)}
                 placeholder="25.000"
-                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3.5 pl-10 text-base font-semibold text-slate-900 tabular-nums placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+                className="w-full rounded-xl border border-[#161918]/15 bg-white py-2.5 pr-4 pl-12 font-serif text-2xl text-[#161918] tabular-nums placeholder:text-[#161918]/30 focus:border-[#137a6d] focus:outline-none focus:ring-2 focus:ring-[#137a6d]/25 dark:border-white/12 dark:bg-white/[0.04] dark:text-[#f2f1ec] dark:placeholder:text-white/25 dark:focus:border-[#4fd1c5]"
               />
             </div>
 
@@ -208,7 +213,7 @@ export function ExpenseFormModal({
                   key={preset}
                   type="button"
                   onClick={() => handleQuickAddAmount(preset)}
-                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300 cursor-pointer"
+                  className="rounded-full border border-[#161918]/12 bg-white/75 px-3 py-1 font-mono text-[11px] font-medium text-[#161918]/75 transition hover:border-[#137a6d]/40 hover:bg-[#137a6d]/10 hover:text-[#137a6d] dark:border-white/12 dark:bg-white/[0.04] dark:text-[#f2f1ec]/75 dark:hover:border-[#4fd1c5]/40 dark:hover:bg-[#4fd1c5]/10 dark:hover:text-[#4fd1c5] cursor-pointer"
                 >
                   +{preset / 1000}rb
                 </button>
@@ -223,7 +228,7 @@ export function ExpenseFormModal({
           </div>
 
           <div>
-            <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+            <span className="mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#161918]/65 dark:text-[#f2f1ec]/65">
               Kategori
             </span>
             <div
@@ -246,7 +251,7 @@ export function ExpenseFormModal({
                     className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition cursor-pointer ${
                       isActive
                         ? visual.chipActiveClass
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700/70"
+                        : "border-[#161918]/12 bg-white/75 text-[#161918]/75 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:text-[#f2f1ec]/75 dark:hover:bg-white/[0.08]"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -265,7 +270,7 @@ export function ExpenseFormModal({
           <div>
             <label
               htmlFor="expense-date"
-              className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+              className="mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#161918]/65 dark:text-[#f2f1ec]/65"
             >
               Tanggal
             </label>
@@ -276,7 +281,7 @@ export function ExpenseFormModal({
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-xl border border-[#161918]/15 bg-white px-3.5 py-2.5 text-sm text-[#161918] focus:border-[#137a6d] focus:outline-none focus:ring-2 focus:ring-[#137a6d]/25 dark:border-white/12 dark:bg-white/[0.04] dark:text-[#f2f1ec] dark:focus:border-[#4fd1c5]"
             />
             {fieldErrors.date?.[0] && (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -289,14 +294,14 @@ export function ExpenseFormModal({
             <div className="mb-1.5 flex items-center justify-between">
               <label
                 htmlFor="expense-note"
-                className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                className="block font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#161918]/65 dark:text-[#f2f1ec]/65"
               >
                 Catatan{" "}
-                <span className="font-normal text-slate-500 dark:text-slate-400">
+                <span className="normal-case tracking-normal opacity-70">
                   (opsional)
                 </span>
               </label>
-              <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
+              <span className="font-mono text-[11px] text-[#161918]/45 tabular-nums dark:text-[#f2f1ec]/45">
                 {note.length}/150
               </span>
             </div>
@@ -308,7 +313,7 @@ export function ExpenseFormModal({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Contoh: Kopi susu & roti"
-              className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+              className="w-full resize-none rounded-xl border border-[#161918]/15 bg-white px-3.5 py-2.5 text-sm text-[#161918] placeholder:text-[#161918]/35 focus:border-[#137a6d] focus:outline-none focus:ring-2 focus:ring-[#137a6d]/25 dark:border-white/12 dark:bg-white/[0.04] dark:text-[#f2f1ec] dark:placeholder:text-white/30 dark:focus:border-[#4fd1c5]"
             />
             {fieldErrors.note?.[0] && (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -322,14 +327,14 @@ export function ExpenseFormModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+              className="rounded-full border border-[#161918]/15 bg-white/75 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#161918]/75 transition hover:bg-white dark:border-white/15 dark:bg-white/[0.04] dark:text-[#f2f1ec]/80 dark:hover:bg-white/[0.08] cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-emerald-500 dark:hover:bg-emerald-600 cursor-pointer"
+              className="rounded-full bg-[#7c6cf6] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#6b5ae6] focus:outline-none focus:ring-2 focus:ring-[#7c6cf6]/40 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting
                 ? "Menyimpan..."

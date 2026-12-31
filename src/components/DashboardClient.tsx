@@ -13,16 +13,12 @@ import {
   LogOut,
   Pencil,
   Plus,
+  ReceiptText,
   Search,
   Trash2,
-  Wallet,
   X,
 } from "lucide-react";
-import {
-  CATEGORY_BADGE_STYLES,
-  EXPENSE_CATEGORIES,
-  type ExpenseCategory,
-} from "@/lib/constants";
+import { EXPENSE_CATEGORIES, type ExpenseCategory } from "@/lib/constants";
 import {
   formatDateID,
   formatMonthYearID,
@@ -41,11 +37,13 @@ import type {
   PeriodMode,
 } from "@/types/expense";
 import { BrandLogo } from "@/components/BrandLogo";
-import { CategoryAvatar } from "@/components/CategoryIcon";
+import { CATEGORY_VISUALS, CategoryAvatar } from "@/components/CategoryIcon";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { FloatingNavRail } from "@/components/FloatingNavRail";
 import { SummaryCards } from "@/components/SummaryCards";
 import { ExpenseFormModal } from "@/components/ExpenseFormModal";
 import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
+import { ReceiptDetailModal } from "@/components/ReceiptDetailModal";
 
 interface DashboardClientProps {
   user: SafeUser;
@@ -73,6 +71,9 @@ export function DashboardClient({ user }: DashboardClientProps) {
 
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(
+    null
+  );
+  const [selectedReceipt, setSelectedReceipt] = useState<ExpenseItem | null>(
     null
   );
   const [deletingExpense, setDeletingExpense] = useState<ExpenseItem | null>(
@@ -423,47 +424,56 @@ export function DashboardClient({ user }: DashboardClientProps) {
     }
   }
 
-  function renderExpenseRow(expense: ExpenseItem, showDateBadge: boolean) {
-    const badgeClass =
-      CATEGORY_BADGE_STYLES[expense.category as ExpenseCategory] ??
-      CATEGORY_BADGE_STYLES.Lainnya;
+  function renderExpenseRow(expense: ExpenseItem, showDateMeta: boolean) {
+    const visual =
+      CATEGORY_VISUALS[expense.category as ExpenseCategory] ??
+      CATEGORY_VISUALS.Lainnya;
 
     return (
       <li
         key={expense.id}
-        className="flex items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40 sm:px-5"
+        className={`group flex items-center justify-between gap-3 border-l-2 px-4 py-3.5 transition hover:bg-[#161918]/[0.025] dark:hover:bg-white/[0.03] sm:px-5 ${visual.leftBorderClass}`}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setSelectedReceipt(expense)}
+          className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer"
+        >
           <CategoryAvatar category={expense.category} size="md" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${badgeClass}`}
+                className={`font-mono text-[11px] font-semibold uppercase tracking-[0.1em] ${visual.textAccentClass}`}
               >
                 {expense.category}
               </span>
-              {showDateBadge && (
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  {formatDateID(expense.date)}
+              {showDateMeta && (
+                <span className="font-mono text-[11px] text-[#161918]/45 dark:text-[#f2f1ec]/45">
+                  • {formatDateID(expense.date)}
                 </span>
               )}
             </div>
-            <p className="mt-1 truncate text-sm text-slate-700 dark:text-slate-300">
+            <p className="mt-0.5 truncate text-sm text-[#161918]/85 dark:text-[#f2f1ec]/85">
               {expense.note ? (
                 expense.note
               ) : (
-                <span className="italic text-slate-400 dark:text-slate-500">
+                <span className="italic text-[#161918]/40 dark:text-[#f2f1ec]/40">
                   Tanpa catatan
                 </span>
               )}
             </p>
           </div>
-        </div>
+        </button>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <p className="text-right text-sm font-bold text-slate-900 tabular-nums dark:text-slate-100 sm:text-base">
+          <button
+            type="button"
+            onClick={() => setSelectedReceipt(expense)}
+            className="text-right font-serif text-xl text-[#161918] tabular-nums transition hover:text-[#137a6d] dark:text-[#f2f1ec] dark:hover:text-[#4fd1c5] sm:text-2xl cursor-pointer"
+            title="Lihat struk transaksi"
+          >
             {formatRupiah(expense.amount)}
-          </p>
+          </button>
 
           <div className="flex items-center gap-0.5">
             <button
@@ -471,18 +481,18 @@ export function DashboardClient({ user }: DashboardClientProps) {
               onClick={() => handleOpenEdit(expense)}
               aria-label={`Edit pengeluaran ${expense.category}`}
               title="Edit"
-              className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 cursor-pointer"
+              className="rounded-full p-1.5 text-[#161918]/45 transition hover:bg-[#161918]/[0.06] hover:text-[#161918] dark:text-[#f2f1ec]/45 dark:hover:bg-white/[0.08] dark:hover:text-white cursor-pointer"
             >
-              <Pencil className="h-4 w-4" />
+              <Pencil className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
               onClick={() => setDeletingExpense(expense)}
               aria-label={`Hapus pengeluaran ${expense.category}`}
               title="Hapus"
-              className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 cursor-pointer"
+              className="rounded-full p-1.5 text-[#161918]/45 transition hover:bg-rose-500/10 hover:text-rose-600 dark:text-[#f2f1ec]/45 dark:hover:bg-rose-500/15 dark:hover:text-rose-300 cursor-pointer"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
@@ -491,10 +501,20 @@ export function DashboardClient({ user }: DashboardClientProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col pb-20 sm:pb-8">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/90">
+    <div className="flex min-h-screen flex-col pb-24 sm:pb-10">
+      {/* Floating Frosted-Glass Left Icon Rail (Desktop XL) */}
+      <FloatingNavRail
+        onCreateExpense={handleOpenCreate}
+        onExportMonth={() => void handleExport("month")}
+        onLogout={handleLogout}
+        isExporting={isExporting}
+        isLoggingOut={isLoggingOut}
+      />
+
+      {/* Minimal Calm Header */}
+      <header className="sticky top-0 z-30 border-b border-[#161918]/8 bg-[#faf6ee]/80 backdrop-blur-xl transition-colors duration-500 dark:border-white/8 dark:bg-[#080b0a]/80">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <BrandLogo size="md" subtitle={`Halo, ${user.name}`} />
+          <BrandLogo size="sm" subtitle={`Halo, ${user.name}`} />
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
@@ -502,9 +522,9 @@ export function DashboardClient({ user }: DashboardClientProps) {
               type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500/30 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-rose-900/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#161918]/12 bg-white/75 px-3 py-1.5 text-xs font-medium text-[#161918]/75 backdrop-blur-md transition hover:border-rose-500/30 hover:bg-rose-500/8 hover:text-rose-700 disabled:opacity-50 dark:border-white/12 dark:bg-white/[0.04] dark:text-[#f2f1ec]/75 dark:hover:border-rose-400/30 dark:hover:bg-rose-500/15 dark:hover:text-rose-300 cursor-pointer"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">
                 {isLoggingOut ? "Keluar..." : "Keluar"}
               </span>
@@ -514,14 +534,14 @@ export function DashboardClient({ user }: DashboardClientProps) {
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-        {/* Toolbar Filter & Actions */}
+        {/* Minimal Pill Filter & Primary CTA Bar */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             {/* Segmented Mode Toggle */}
             <div
               role="group"
               aria-label="Mode Periode"
-              className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5 dark:border-slate-700 dark:bg-slate-800"
+              className="inline-flex rounded-full border border-[#161918]/12 bg-white/75 p-0.5 backdrop-blur-md dark:border-white/12 dark:bg-white/[0.04]"
             >
               <button
                 type="button"
@@ -531,10 +551,10 @@ export function DashboardClient({ user }: DashboardClientProps) {
                     setPeriodMode("month");
                   }
                 }}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium transition cursor-pointer ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide transition cursor-pointer ${
                   periodMode === "month"
-                    ? "bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-100"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+                    ? "bg-[#161918] text-[#faf6ee] dark:bg-[#f2f1ec] dark:text-[#080b0a]"
+                    : "text-[#161918]/65 hover:text-[#161918] dark:text-[#f2f1ec]/65 dark:hover:text-white"
                 }`}
               >
                 Bulanan
@@ -547,10 +567,10 @@ export function DashboardClient({ user }: DashboardClientProps) {
                     setPeriodMode("day");
                   }
                 }}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium transition cursor-pointer ${
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-wide transition cursor-pointer ${
                   periodMode === "day"
-                    ? "bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-slate-100"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+                    ? "bg-[#161918] text-[#faf6ee] dark:bg-[#f2f1ec] dark:text-[#080b0a]"
+                    : "text-[#161918]/65 hover:text-[#161918] dark:text-[#f2f1ec]/65 dark:hover:text-white"
                 }`}
               >
                 Harian
@@ -568,9 +588,9 @@ export function DashboardClient({ user }: DashboardClientProps) {
                 title={
                   periodMode === "month" ? "Bulan sebelumnya" : "Hari sebelumnya"
                 }
-                className="rounded-lg border border-slate-300 bg-white p-2 text-slate-600 shadow-xs transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 cursor-pointer"
+                className="rounded-full border border-[#161918]/12 bg-white/75 p-2 text-[#161918]/75 backdrop-blur-md transition hover:border-[#161918]/25 hover:bg-white dark:border-white/12 dark:bg-white/[0.04] dark:text-[#f2f1ec]/75 dark:hover:bg-white/[0.08] cursor-pointer"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-3.5 w-3.5" />
               </button>
 
               {periodMode === "month" ? (
@@ -578,7 +598,7 @@ export function DashboardClient({ user }: DashboardClientProps) {
                   <label htmlFor="filter-month" className="sr-only">
                     Filter Bulan dan Tahun
                   </label>
-                  <Calendar className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+                  <Calendar className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#161918]/50 dark:text-[#f2f1ec]/50" />
                   <input
                     id="filter-month"
                     type="month"
@@ -589,7 +609,7 @@ export function DashboardClient({ user }: DashboardClientProps) {
                         setMonth(e.target.value);
                       }
                     }}
-                    className="rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm font-medium text-slate-900 shadow-xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    className="rounded-full border border-[#161918]/12 bg-white/75 py-1.5 pr-3 pl-8.5 text-xs font-medium text-[#161918] backdrop-blur-md focus:border-[#137a6d] focus:outline-none focus:ring-2 focus:ring-[#137a6d]/25 dark:border-white/12 dark:bg-white/[0.04] dark:text-[#f2f1ec] dark:focus:border-[#4fd1c5]"
                   />
                 </div>
               ) : (
@@ -597,7 +617,7 @@ export function DashboardClient({ user }: DashboardClientProps) {
                   <label htmlFor="filter-date" className="sr-only">
                     Filter Tanggal Harian
                   </label>
-                  <Calendar className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+                  <Calendar className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#161918]/50 dark:text-[#f2f1ec]/50" />
                   <input
                     id="filter-date"
                     type="date"
@@ -608,7 +628,7 @@ export function DashboardClient({ user }: DashboardClientProps) {
                         setDate(e.target.value);
                       }
                     }}
-                    className="rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm font-medium text-slate-900 shadow-xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    className="rounded-full border border-[#161918]/12 bg-white/75 py-1.5 pr-3 pl-8.5 text-xs font-medium text-[#161918] backdrop-blur-md focus:border-[#137a6d] focus:outline-none focus:ring-2 focus:ring-[#137a6d]/25 dark:border-white/12 dark:bg-white/[0.04] dark:text-[#f2f1ec] dark:focus:border-[#4fd1c5]"
                   />
                 </div>
               )}
@@ -622,16 +642,16 @@ export function DashboardClient({ user }: DashboardClientProps) {
                 title={
                   periodMode === "month" ? "Bulan berikutnya" : "Hari berikutnya"
                 }
-                className="rounded-lg border border-slate-300 bg-white p-2 text-slate-600 shadow-xs transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 cursor-pointer"
+                className="rounded-full border border-[#161918]/12 bg-white/75 p-2 text-[#161918]/75 backdrop-blur-md transition hover:border-[#161918]/25 hover:bg-white dark:border-white/12 dark:bg-white/[0.04] dark:text-[#f2f1ec]/75 dark:hover:bg-white/[0.08] cursor-pointer"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-3.5 w-3.5" />
               </button>
 
               {!isCurrentPeriod && (
                 <button
                   type="button"
                   onClick={handleResetToCurrentPeriod}
-                  className="ml-0.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950 cursor-pointer"
+                  className="ml-0.5 rounded-full border border-[#137a6d]/30 bg-[#137a6d]/10 px-3 py-1.5 text-xs font-semibold text-[#137a6d] transition hover:bg-[#137a6d]/15 dark:border-[#4fd1c5]/30 dark:bg-[#4fd1c5]/12 dark:text-[#4fd1c5] cursor-pointer"
                 >
                   {periodMode === "month" ? "Bulan Ini" : "Hari Ini"}
                 </button>
@@ -643,12 +663,12 @@ export function DashboardClient({ user }: DashboardClientProps) {
               <label htmlFor="filter-category" className="sr-only">
                 Filter Kategori
               </label>
-              <Filter className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+              <Filter className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#161918]/50 dark:text-[#f2f1ec]/50" />
               <select
                 id="filter-category"
                 value={category}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white py-2 pr-8 pl-9 text-sm font-medium text-slate-900 shadow-xs focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="rounded-full border border-[#161918]/12 bg-white/75 py-1.5 pr-7 pl-8.5 text-xs font-medium text-[#161918] backdrop-blur-md focus:border-[#137a6d] focus:outline-none focus:ring-2 focus:ring-[#137a6d]/25 dark:border-white/12 dark:bg-[#121716] dark:text-[#f2f1ec] dark:focus:border-[#4fd1c5]"
               >
                 <option value="ALL">Semua Kategori</option>
                 {EXPENSE_CATEGORIES.map((cat) => (
@@ -660,8 +680,8 @@ export function DashboardClient({ user }: DashboardClientProps) {
             </div>
           </div>
 
-          {/* Export + Add CTA */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          {/* Secondary Hairline Pill (Export) + Single Primary Pill CTA */}
+          <div className="flex flex-wrap items-center gap-2">
             <div ref={exportMenuRef} className="relative flex-1 sm:flex-initial">
               <button
                 type="button"
@@ -669,28 +689,28 @@ export function DashboardClient({ user }: DashboardClientProps) {
                 onClick={() => setIsExportMenuOpen((prev) => !prev)}
                 aria-expanded={isExportMenuOpen}
                 aria-haspopup="menu"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto cursor-pointer"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#161918]/15 bg-white/75 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#161918]/80 backdrop-blur-md transition hover:border-[#161918]/30 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.04] dark:text-[#f2f1ec]/85 dark:hover:bg-white/[0.08] sm:w-auto cursor-pointer"
               >
-                <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <FileSpreadsheet className="h-3.5 w-3.5 text-[#137a6d] dark:text-[#4fd1c5]" />
                 <span>{isExporting ? "Mengekspor..." : "Export Excel"}</span>
-                <ChevronDown className="h-4 w-4" />
+                <ChevronDown className="h-3.5 w-3.5" />
               </button>
 
               {isExportMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 z-20 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+                  className="animate-fade-up absolute right-0 z-20 mt-2 w-60 rounded-2xl border border-[#161918]/12 bg-[#faf6ee]/95 p-1.5 shadow-xl backdrop-blur-xl dark:border-white/12 dark:bg-[#121716]/95"
                 >
                   <button
                     type="button"
                     role="menuitem"
                     onClick={() => void handleExport("month")}
-                    className="flex w-full flex-col items-start rounded-lg px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="flex w-full flex-col items-start rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#161918]/[0.05] dark:hover:bg-white/[0.06] cursor-pointer"
                   >
-                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="text-sm font-semibold text-[#161918] dark:text-[#f2f1ec]">
                       Export Bulanan (.xlsx)
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-[#161918]/55 dark:text-[#f2f1ec]/55">
                       Periode {formatMonthYearID(activeMonthKey)}
                     </span>
                   </button>
@@ -698,12 +718,12 @@ export function DashboardClient({ user }: DashboardClientProps) {
                     type="button"
                     role="menuitem"
                     onClick={() => void handleExport("year")}
-                    className="flex w-full flex-col items-start rounded-lg px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="flex w-full flex-col items-start rounded-xl px-3.5 py-2.5 text-left transition hover:bg-[#161918]/[0.05] dark:hover:bg-white/[0.06] cursor-pointer"
                   >
-                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="text-sm font-semibold text-[#161918] dark:text-[#f2f1ec]">
                       Export Tahunan (.xlsx)
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-[#161918]/55 dark:text-[#f2f1ec]/55">
                       Seluruh Tahun {activeYear}
                     </span>
                   </button>
@@ -714,10 +734,10 @@ export function DashboardClient({ user }: DashboardClientProps) {
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="hidden items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 dark:bg-emerald-500 dark:hover:bg-emerald-600 sm:inline-flex cursor-pointer"
+              className="hidden items-center justify-center gap-1.5 rounded-full bg-[#7c6cf6] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white shadow-sm shadow-[#7c6cf6]/25 transition hover:bg-[#6b5ae6] focus:outline-none focus:ring-2 focus:ring-[#7c6cf6]/40 sm:inline-flex cursor-pointer"
             >
-              <Plus className="h-4 w-4" />
-              Tambah Pengeluaran
+              <Plus className="h-3.5 w-3.5" />
+              Catat Pengeluaran
             </button>
           </div>
         </div>
@@ -725,13 +745,14 @@ export function DashboardClient({ user }: DashboardClientProps) {
         {errorMessage && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+            className="rounded-2xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
           >
             {errorMessage}
           </div>
         )}
 
         <SummaryCards
+          periodMode={periodMode}
           periodLabel={periodLabel}
           summary={summary}
           isLoading={isLoading}
@@ -739,41 +760,42 @@ export function DashboardClient({ user }: DashboardClientProps) {
           onSelectCategory={handleCategoryChange}
         />
 
-        {/* Expense List Section */}
+        {/* Unified Hairline-Divided Expense List */}
         <section
+          id="daftar-pengeluaran"
           aria-label="Daftar Pengeluaran"
-          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900"
+          className="overflow-hidden rounded-2xl border border-[#161918]/10 bg-white/75 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.03]"
         >
-          <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-[#161918]/10 px-5 py-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
-                Daftar Pengeluaran ({periodLabel})
-              </h2>
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#161918]/55 dark:text-[#f2f1ec]/55">
+                — DAFTAR TRANSAKSI ({periodLabel})
+              </p>
               {!isLoading && (
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-xs text-[#161918]/50 dark:text-[#f2f1ec]/50">
                   Menampilkan {visibleExpenses.length} dari {expenses.length}{" "}
-                  transaksi
+                  transaksi • Klik baris untuk lihat struk
                 </p>
               )}
             </div>
 
             {!isLoading && expenses.length > 0 && (
               <div className="relative w-full sm:w-64">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#161918]/45 dark:text-[#f2f1ec]/45" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari catatan atau kategori..."
                   aria-label="Cari pengeluaran"
-                  className="w-full rounded-lg border border-slate-300 bg-slate-50 py-1.5 pr-8 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800"
+                  className="w-full rounded-full border border-[#161918]/12 bg-[#faf6ee]/80 py-1.5 pr-8 pl-9 text-xs text-[#161918] placeholder:text-[#161918]/40 focus:border-[#137a6d] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#137a6d]/25 dark:border-white/12 dark:bg-white/[0.04] dark:text-[#f2f1ec] dark:placeholder:text-[#f2f1ec]/40 dark:focus:border-[#4fd1c5]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Hapus pencarian"
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    className="absolute top-1/2 right-3 -translate-y-1/2 text-[#161918]/45 hover:text-[#161918] dark:text-[#f2f1ec]/45 dark:hover:text-white cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -783,67 +805,71 @@ export function DashboardClient({ user }: DashboardClientProps) {
           </div>
 
           {isLoading ? (
-            <div className="space-y-3 p-5">
+            <div className="divide-y divide-[#161918]/8 dark:divide-white/8">
               {[1, 2, 3].map((row) => (
                 <div
                   key={row}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800"
+                  className="flex items-center justify-between gap-3 px-5 py-4"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
+                    <div className="h-9 w-9 animate-pulse rounded-full bg-[#161918]/8 dark:bg-white/8" />
                     <div className="space-y-2">
-                      <div className="h-3.5 w-28 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
-                      <div className="h-3 w-44 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
+                      <div className="h-3 w-24 animate-pulse rounded bg-[#161918]/8 dark:bg-white/8" />
+                      <div className="h-3 w-44 animate-pulse rounded bg-[#161918]/8 dark:bg-white/8" />
                     </div>
                   </div>
-                  <div className="h-4 w-20 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
+                  <div className="h-5 w-24 animate-pulse rounded bg-[#161918]/8 dark:bg-white/8" />
                 </div>
               ))}
             </div>
           ) : expenses.length === 0 ? (
-            <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400">
-                <Wallet className="h-7 w-7" />
+            <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#137a6d]/20 bg-[#137a6d]/10 text-[#137a6d] dark:border-[#4fd1c5]/20 dark:bg-[#4fd1c5]/10 dark:text-[#4fd1c5]">
+                <ReceiptText className="h-5 w-5" />
               </div>
-              <p className="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100">
-                Belum ada pengeluaran di periode ini
+              <p className="mt-4 font-serif text-2xl text-[#161918] dark:text-[#f2f1ec]">
+                Belum ada pengeluaran di{" "}
+                <span className="italic text-[#137a6d] dark:text-[#4fd1c5]">
+                  periode ini
+                </span>
+                .
               </p>
-              <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-                Mulai catat pengeluaran harian Anda agar ringkasan tercatat rapi.
+              <p className="mt-1 max-w-sm text-sm text-[#161918]/60 dark:text-[#f2f1ec]/60">
+                Catat transaksi harian Anda agar struk ringkasan tercatat rapi.
               </p>
               <button
                 type="button"
                 onClick={handleOpenCreate}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 dark:bg-emerald-500 dark:hover:bg-emerald-600 cursor-pointer"
+                className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[#7c6cf6] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#6b5ae6] cursor-pointer"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3.5 w-3.5" />
                 Tambah Pengeluaran
               </button>
             </div>
           ) : visibleExpenses.length === 0 ? (
-            <div className="px-6 py-10 text-center">
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+            <div className="px-6 py-12 text-center">
+              <p className="text-sm font-medium text-[#161918]/75 dark:text-[#f2f1ec]/75">
                 Tidak ada transaksi yang cocok dengan &ldquo;{searchQuery}&rdquo;
               </p>
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="mt-2 text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400 cursor-pointer"
+                className="mt-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#137a6d] hover:underline dark:text-[#4fd1c5] cursor-pointer"
               >
                 Tampilkan semua transaksi
               </button>
             </div>
           ) : periodMode === "month" ? (
-            <div className="divide-y divide-slate-200 dark:divide-slate-800">
+            <div className="divide-y divide-[#161918]/10 dark:divide-white/10">
               {groupedByDate.map((group) => (
                 <div key={group.dateKey}>
-                  <div className="flex items-center justify-between bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600 dark:bg-slate-800/70 dark:text-slate-300 sm:px-5">
+                  <div className="flex items-center justify-between bg-[#faf6ee]/75 px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#161918]/60 dark:bg-white/[0.03] dark:text-[#f2f1ec]/60 sm:px-5">
                     <span>{group.label}</span>
                     <span className="tabular-nums">
-                      Subtotal: {formatRupiah(group.subtotal)}
+                      Subtotal • {formatRupiah(group.subtotal)}
                     </span>
                   </div>
-                  <ul className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                  <ul className="divide-y divide-[#161918]/8 dark:divide-white/8">
                     {group.items.map((expense) =>
                       renderExpenseRow(expense, false)
                     )}
@@ -852,19 +878,35 @@ export function DashboardClient({ user }: DashboardClientProps) {
               ))}
             </div>
           ) : (
-            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+            <ul className="divide-y divide-[#161918]/8 dark:divide-white/8">
               {visibleExpenses.map((expense) => renderExpenseRow(expense, true))}
             </ul>
           )}
         </section>
       </main>
 
+      {/* Calm Editorial Footer ala Junê */}
+      <footer className="mx-auto mt-10 w-full max-w-5xl px-4 pb-6 sm:px-6">
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-[#161918]/10 pt-5 text-xs text-[#161918]/50 dark:border-white/10 dark:text-[#f2f1ec]/50 sm:flex-row">
+          <p className="font-serif text-lg text-[#161918] dark:text-[#f2f1ec]">
+            Saku<span className="italic text-[#137a6d] dark:text-[#4fd1c5]">Ku</span>
+            <span className="ml-2 font-sans text-xs text-[#161918]/50 dark:text-[#f2f1ec]/50">
+              Catatan Pengeluaran Pribadi
+            </span>
+          </p>
+          <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#137a6d] dark:bg-[#4fd1c5]" />
+            Data privat &amp; tersimpan aman
+          </p>
+        </div>
+      </footer>
+
       {/* Mobile Floating Action Button */}
       <button
         type="button"
         onClick={handleOpenCreate}
-        aria-label="Tambah Pengeluaran"
-        className="fixed right-5 bottom-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 transition hover:bg-emerald-700 active:scale-95 dark:bg-emerald-500 dark:hover:bg-emerald-600 sm:hidden cursor-pointer"
+        aria-label="Catat Pengeluaran"
+        className="fixed right-5 bottom-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#7c6cf6] text-white shadow-lg shadow-[#7c6cf6]/35 transition hover:bg-[#6b5ae6] active:scale-95 sm:hidden cursor-pointer"
       >
         <Plus className="h-6 w-6" />
       </button>
@@ -874,9 +916,9 @@ export function DashboardClient({ user }: DashboardClientProps) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-22 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-xl border border-emerald-200 bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg dark:border-emerald-800/60 dark:bg-slate-800 sm:right-6 sm:bottom-6 sm:left-auto sm:translate-x-0"
+          className="animate-fade-up fixed bottom-22 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#161918]/15 bg-[#161918] px-4 py-2 text-xs font-medium text-[#faf6ee] shadow-lg dark:border-white/15 dark:bg-[#f2f1ec] dark:text-[#080b0a] sm:right-6 sm:bottom-6 sm:left-auto sm:translate-x-0"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#4fd1c5] dark:text-[#137a6d]" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -891,6 +933,13 @@ export function DashboardClient({ user }: DashboardClientProps) {
           onUnauthorized={handleUnauthorized}
         />
       )}
+
+      <ReceiptDetailModal
+        expense={selectedReceipt}
+        onClose={() => setSelectedReceipt(null)}
+        onEdit={handleOpenEdit}
+        onDelete={setDeletingExpense}
+      />
 
       <DeleteConfirmModal
         expense={deletingExpense}
