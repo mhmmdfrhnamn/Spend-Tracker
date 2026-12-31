@@ -1,5 +1,7 @@
 import type { ExpenseCategory } from "@/lib/constants";
 
+export type PeriodMode = "month" | "day";
+
 export interface ExpenseItem {
   id: string;
   amount: number;
@@ -23,7 +25,9 @@ export interface MonthlySummary {
 }
 
 export interface ExpensesResponse {
-  month: string;
+  period: PeriodMode;
+  month?: string;
+  date?: string;
   category: ExpenseCategory | null;
   expenses: ExpenseItem[];
   summary: MonthlySummary;

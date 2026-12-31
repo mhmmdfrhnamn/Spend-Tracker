@@ -2,25 +2,27 @@
 
 import { Receipt, TrendingDown, PieChart } from "lucide-react";
 import { CATEGORY_BADGE_STYLES } from "@/lib/constants";
-import { formatMonthYearID, formatRupiah } from "@/lib/format";
+import { formatRupiah } from "@/lib/format";
 import type { MonthlySummary } from "@/types/expense";
 
 interface SummaryCardsProps {
-  month: string;
+  periodLabel: string;
   summary: MonthlySummary;
   isLoading: boolean;
 }
 
-export function SummaryCards({ month, summary, isLoading }: SummaryCardsProps) {
-  const monthLabel = formatMonthYearID(month);
-
+export function SummaryCards({
+  periodLabel,
+  summary,
+  isLoading,
+}: SummaryCardsProps) {
   return (
-    <section aria-label="Ringkasan Pengeluaran Bulanan" className="space-y-4">
+    <section aria-label="Ringkasan Pengeluaran" className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">
-              Total Pengeluaran ({monthLabel})
+              Total Pengeluaran ({periodLabel})
             </span>
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
               <TrendingDown className="h-4 w-4" />
@@ -34,7 +36,7 @@ export function SummaryCards({ month, summary, isLoading }: SummaryCardsProps) {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-medium text-slate-600 dark:text-slate-400">
-              Jumlah Transaksi ({monthLabel})
+              Jumlah Transaksi ({periodLabel})
             </span>
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-400">
               <Receipt className="h-4 w-4" />
@@ -51,7 +53,7 @@ export function SummaryCards({ month, summary, isLoading }: SummaryCardsProps) {
           <div className="mb-4 flex items-center gap-2">
             <PieChart className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Rincian per Kategori ({monthLabel})
+              Rincian per Kategori ({periodLabel})
             </h2>
           </div>
 
@@ -83,7 +85,9 @@ export function SummaryCards({ month, summary, isLoading }: SummaryCardsProps) {
                   <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                     <div
                       className="h-full rounded-full bg-emerald-600 dark:bg-emerald-500"
-                      style={{ width: `${Math.min(100, Math.max(2, percentage))}%` }}
+                      style={{
+                        width: `${Math.min(100, Math.max(2, percentage))}%`,
+                      }}
                     />
                   </div>
                 </div>
