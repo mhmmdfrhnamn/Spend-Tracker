@@ -116,3 +116,42 @@ export function parseISODateSafe(value: string): Date {
   }
   return new Date(value);
 }
+
+/**
+ * Geser bulan "YYYY-MM" sebanyak delta bulan (-1 untuk sebelumnya, +1 untuk berikutnya).
+ */
+export function shiftMonthKey(monthKey: string, delta: number): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(monthKey);
+  if (!match) return getCurrentMonthKey();
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const shifted = new Date(Date.UTC(year, month - 1 + delta, 1));
+  const nextYear = shifted.getUTCFullYear();
+  const nextMonth = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  return `${nextYear}-${nextMonth}`;
+}
+
+/**
+ * Geser tanggal "YYYY-MM-DD" sebanyak delta hari (-1 untuk kemarin, +1 untuk besok).
+ */
+export function shiftDateString(dateStr: string, delta: number): string {
+  const date = parseISODateSafe(dateStr);
+  if (Number.isNaN(date.getTime())) return getTodayDateString();
+
+  date.setUTCDate(date.getUTCDate() + delta);
+  const nextYear = date.getUTCFullYear();
+  const nextMonth = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const nextDay = String(date.getUTCDate()).padStart(2, "0");
+  return `${nextYear}-${nextMonth}-${nextDay}`;
+}
+
+/**
+ * Format string digit mentah menjadi tampilan ribuan bertitik (contoh: "25000" -> "25.000").
+ */
+export function formatDigitsWithDots(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (!digits) return "";
+  const normalized = digits.replace(/^0+(?=\d)/, "");
+  return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}

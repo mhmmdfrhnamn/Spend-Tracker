@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Catatan Pengeluaran Pribadi",
+  title: "SakuKu — Catatan Pengeluaran Pribadi",
   description:
-    "Aplikasi web untuk mencatat pengeluaran harian pribadi secara cepat dan memantau total pengeluaran per bulan.",
+    "Catat pengeluaran harian pribadi dengan cepat, pantau ringkasan harian & bulanan, dan ekspor laporan ke Excel.",
 };
 
 const themeInitScript = `

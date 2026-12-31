@@ -3,14 +3,20 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from "@/lib/constants";
-import { getTodayDateString, toDateInputValue } from "@/lib/format";
+import {
+  formatDigitsWithDots,
+  getTodayDateString,
+  toDateInputValue,
+} from "@/lib/format";
 import { expenseSchema } from "@/lib/validations";
 import type { ExpenseItem } from "@/types/expense";
+import { CATEGORY_VISUALS } from "@/components/CategoryIcon";
 
 interface ExpenseFormModalProps {
   editingExpense: ExpenseItem | null;
+  defaultDate?: string;
   onClose: () => void;
-  onSaved: () => Promise<void>;
+  onSaved: (message: string) => Promise<void>;
   onUnauthorized: () => void;
 }
 
@@ -21,20 +27,25 @@ interface FieldErrors {
   note?: string[];
 }
 
+const QUICK_AMOUNTS = [10000, 25000, 50000, 100000] as const;
+
 export function ExpenseFormModal({
   editingExpense,
+  defaultDate,
   onClose,
   onSaved,
   onUnauthorized,
 }: ExpenseFormModalProps) {
-  const [amount, setAmount] = useState(() =>
+  const [amountRaw, setAmountRaw] = useState(() =>
     editingExpense ? String(editingExpense.amount) : ""
   );
   const [category, setCategory] = useState<ExpenseCategory>(() =>
     editingExpense ? editingExpense.category : EXPENSE_CATEGORIES[0]
   );
   const [date, setDate] = useState(() =>
-    editingExpense ? toDateInputValue(editingExpense.date) : getTodayDateString()
+    editingExpense
+      ? toDateInputValue(editingExpense.date)
+      : defaultDate ?? getTodayDateString()
   );
   const [note, setNote] = useState(() => editingExpense?.note ?? "");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -51,13 +62,24 @@ export function ExpenseFormModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isSubmitting, onClose]);
 
+  function handleAmountChange(value: string) {
+    const digitsOnly = value.replace(/\D/g, "");
+    setAmountRaw(digitsOnly);
+  }
+
+  function handleQuickAddAmount(delta: number) {
+    const current = Number(amountRaw || "0");
+    const next = current + delta;
+    setAmountRaw(String(next));
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setServerError(null);
     setFieldErrors({});
 
     const parsed = expenseSchema.safeParse({
-      amount,
+      amount: amountRaw,
       category,
       date,
       note,
@@ -104,7 +126,11 @@ export function ExpenseFormModal({
         return;
       }
 
-      await onSaved();
+      await onSaved(
+        editingExpense
+          ? "Perubahan pengeluaran berhasil disimpan"
+          : "Pengeluaran baru berhasil ditambahkan"
+      );
       onClose();
     } catch {
       setServerError("Tidak dapat terhubung ke server. Silakan coba lagi.");
@@ -123,7 +149,7 @@ export function ExpenseFormModal({
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-5 flex items-center justify-between gap-2">
           <h2
             id="expense-modal-title"
@@ -160,7 +186,7 @@ export function ExpenseFormModal({
               Nominal (Rp)
             </label>
             <div className="relative">
-              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-medium text-slate-500 dark:text-slate-400">
+              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-500 dark:text-slate-400">
                 Rp
               </span>
               <input
@@ -169,12 +195,26 @@ export function ExpenseFormModal({
                 type="text"
                 inputMode="numeric"
                 required
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="Contoh: 25000"
-                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3.5 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+                value={formatDigitsWithDots(amountRaw)}
+                onChange={(e) => handleAmountChange(e.target.value)}
+                placeholder="25.000"
+                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3.5 pl-10 text-base font-semibold text-slate-900 tabular-nums placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
               />
             </div>
+
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {QUICK_AMOUNTS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => handleQuickAddAmount(preset)}
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300 cursor-pointer"
+                >
+                  +{preset / 1000}rb
+                </button>
+              ))}
+            </div>
+
             {fieldErrors.amount?.[0] && (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                 {fieldErrors.amount[0]}
@@ -183,26 +223,38 @@ export function ExpenseFormModal({
           </div>
 
           <div>
-            <label
-              htmlFor="expense-category"
-              className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
-            >
+            <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
               Kategori
-            </label>
-            <select
-              id="expense-category"
-              name="category"
-              required
-              value={category}
-              onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            </span>
+            <div
+              role="radiogroup"
+              aria-label="Pilih kategori pengeluaran"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-3"
             >
-              {EXPENSE_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+              {EXPENSE_CATEGORIES.map((cat) => {
+                const visual = CATEGORY_VISUALS[cat];
+                const Icon = visual.icon;
+                const isActive = category === cat;
+
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="radio"
+                    aria-checked={isActive}
+                    onClick={() => setCategory(cat)}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition cursor-pointer ${
+                      isActive
+                        ? visual.chipActiveClass
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700/70"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{cat}</span>
+                  </button>
+                );
+              })}
+            </div>
             {fieldErrors.category?.[0] && (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                 {fieldErrors.category[0]}
@@ -239,7 +291,10 @@ export function ExpenseFormModal({
                 htmlFor="expense-note"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300"
               >
-                Catatan <span className="font-normal text-slate-500 dark:text-slate-400">(opsional)</span>
+                Catatan{" "}
+                <span className="font-normal text-slate-500 dark:text-slate-400">
+                  (opsional)
+                </span>
               </label>
               <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">
                 {note.length}/150
@@ -248,7 +303,7 @@ export function ExpenseFormModal({
             <textarea
               id="expense-note"
               name="note"
-              rows={3}
+              rows={2}
               maxLength={150}
               value={note}
               onChange={(e) => setNote(e.target.value)}

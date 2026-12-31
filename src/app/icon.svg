@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sakuku-bg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#sakuku-bg)" />
+  <rect x="14" y="21" width="36" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.16" stroke="#FFFFFF" stroke-width="2.75" />
+  <path d="M18 21V18.5C18 16.567 19.567 15 21.5 15H41.5C43.433 15 45 16.567 45 18.5V21" stroke="#FFFFFF" stroke-width="2.75" stroke-linecap="round" />
+  <rect x="36" y="29" width="14" height="10" rx="5" fill="#FFFFFF" />
+  <circle cx="41" cy="34" r="2.25" fill="#059669" />
+</svg>
